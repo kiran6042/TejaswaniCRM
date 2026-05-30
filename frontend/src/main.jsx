@@ -37,6 +37,30 @@ const modules = [
   { apiName: "Reports", label: "Reports", icon: BarChart3 },
 ];
 
+const modulePathByName = modules.reduce((paths, module) => {
+  paths[module.apiName] = module.apiName === "Home" ? "/" : `/${module.apiName.toLowerCase()}`;
+  return paths;
+}, {});
+
+const moduleNameByPath = modules.reduce((paths, module) => {
+  paths[modulePathByName[module.apiName]] = module.apiName;
+  return paths;
+}, {});
+moduleNameByPath["/home"] = "Home";
+
+function normalizePath(pathname) {
+  const normalized = `/${pathname.replace(/^\/+|\/+$/g, "").toLowerCase()}`;
+  return normalized === "/" ? "/" : normalized;
+}
+
+function moduleFromCurrentUrl() {
+  return moduleNameByPath[normalizePath(window.location.pathname)] || "Home";
+}
+
+function modulePath(moduleName) {
+  return modulePathByName[moduleName] || "/";
+}
+
 const moduleColumns = {
   Leads: ["Lead_Name", "Company", "Email", "Phone", "Lead_Source", "Lead_Status", "Owner"],
   Contacts: ["Contact_Name", "Account_Name", "Email", "Phone", "Mobile", "Owner"],
@@ -112,7 +136,7 @@ const fallbackRecords = {
 };
 
 function App() {
-  const [activeModule, setActiveModule] = useState("Home");
+  const [activeModule, setActiveModule] = useState(() => moduleFromCurrentUrl());
   const [records, setRecords] = useState(fallbackRecords);
   const [dashboard, setDashboard] = useState({
     openLeads: 1,
@@ -131,6 +155,24 @@ function App() {
   const [dealViewMode, setDealViewMode] = useState("kanban");
   const [reports, setReports] = useState(null);
   const [toast, setToast] = useState("");
+
+  const clearTransientUi = () => {
+    setSelectedRecord(null);
+    setCreateModule(null);
+    setEditing(null);
+    setDeleteTarget(null);
+    setImportModule(null);
+    setConvertTarget(null);
+  };
+
+  const navigateToModule = (moduleName, { replace = false } = {}) => {
+    const nextPath = modulePath(moduleName);
+    if (window.location.pathname !== nextPath) {
+      window.history[replace ? "replaceState" : "pushState"]({ moduleName }, "", nextPath);
+    }
+    setActiveModule(moduleName);
+    clearTransientUi();
+  };
 
   const loadDashboard = () => {
     return fetch(`${API_BASE}/dashboard`)
@@ -161,6 +203,22 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const currentPath = normalizePath(window.location.pathname);
+    const initialModule = moduleFromCurrentUrl();
+    if (!moduleNameByPath[currentPath]) {
+      window.history.replaceState({ moduleName: initialModule }, "", modulePath(initialModule));
+    }
+
+    const handlePopState = () => {
+      setActiveModule(moduleFromCurrentUrl());
+      clearTransientUi();
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
     loadModule(activeModule);
     if (activeModule === "Reports") {
       loadReports();
@@ -181,8 +239,7 @@ function App() {
   const activeRecords = records[activeModule] || [];
 
   const openCreateLead = () => {
-    setActiveModule("Leads");
-    setSelectedRecord(null);
+    navigateToModule("Leads");
     setCreateModule("Leads");
   };
 
@@ -278,10 +335,7 @@ function App() {
               <button
                 className={activeModule === item.apiName ? "nav-item active" : "nav-item"}
                 key={item.apiName}
-                onClick={() => {
-                  setActiveModule(item.apiName);
-                  setSelectedRecord(null);
-                }}
+                onClick={() => navigateToModule(item.apiName)}
                 title={item.label}
               >
                 <Icon size={17} />
