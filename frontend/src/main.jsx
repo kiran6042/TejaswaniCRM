@@ -54,11 +54,32 @@ function normalizePath(pathname) {
 }
 
 function moduleFromCurrentUrl() {
-  return moduleNameByPath[normalizePath(window.location.pathname)] || "Home";
+  return routeFromCurrentUrl().moduleName;
+}
+
+function routeFromCurrentUrl() {
+  const normalizedPath = normalizePath(window.location.pathname);
+  const [modulePath, recordId, ...extraSegments] = normalizedPath.split("/").filter(Boolean);
+  const path = modulePath ? `/${modulePath}` : "/";
+  const moduleName = moduleNameByPath[path];
+
+  if (!moduleName || extraSegments.length > 0 || (recordId && moduleName === "Home")) {
+    return { moduleName: "Home", recordId: null, isValid: false };
+  }
+
+  return {
+    moduleName,
+    recordId: recordId || null,
+    isValid: true,
+  };
 }
 
 function modulePath(moduleName) {
   return modulePathByName[moduleName] || "/";
+}
+
+function recordPath(moduleName, recordId) {
+  return `${modulePath(moduleName)}/${recordId}`;
 }
 
 const moduleColumns = {
@@ -136,7 +157,8 @@ const fallbackRecords = {
 };
 
 function App() {
-  const [activeModule, setActiveModule] = useState(() => moduleFromCurrentUrl());
+  const initialRoute = routeFromCurrentUrl();
+  const [activeModule, setActiveModule] = useState(initialRoute.moduleName);
   const [records, setRecords] = useState(fallbackRecords);
   const [dashboard, setDashboard] = useState({
     openLeads: 1,
@@ -155,6 +177,7 @@ function App() {
   const [dealViewMode, setDealViewMode] = useState("kanban");
   const [reports, setReports] = useState(null);
   const [toast, setToast] = useState("");
+  const [routeRecordId, setRouteRecordId] = useState(initialRoute.recordId);
 
   const clearTransientUi = () => {
     setSelectedRecord(null);
@@ -171,7 +194,18 @@ function App() {
       window.history[replace ? "replaceState" : "pushState"]({ moduleName }, "", nextPath);
     }
     setActiveModule(moduleName);
+    setRouteRecordId(null);
     clearTransientUi();
+  };
+
+  const navigateToRecord = (moduleName, record) => {
+    const nextPath = recordPath(moduleName, record.id);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ moduleName, recordId: String(record.id) }, "", nextPath);
+    }
+    setActiveModule(moduleName);
+    setRouteRecordId(String(record.id));
+    setSelectedRecord(record);
   };
 
   const loadDashboard = () => {
@@ -203,14 +237,15 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const currentPath = normalizePath(window.location.pathname);
-    const initialModule = moduleFromCurrentUrl();
-    if (!moduleNameByPath[currentPath]) {
-      window.history.replaceState({ moduleName: initialModule }, "", modulePath(initialModule));
+    const initialRoute = routeFromCurrentUrl();
+    if (!initialRoute.isValid) {
+      window.history.replaceState({ moduleName: initialRoute.moduleName }, "", modulePath(initialRoute.moduleName));
     }
 
     const handlePopState = () => {
-      setActiveModule(moduleFromCurrentUrl());
+      const route = routeFromCurrentUrl();
+      setActiveModule(route.moduleName);
+      setRouteRecordId(route.recordId);
       clearTransientUi();
     };
 
@@ -224,6 +259,35 @@ function App() {
       loadReports();
     }
   }, [activeModule]);
+
+  useEffect(() => {
+    if (!routeRecordId || activeModule === "Home" || activeModule === "Reports") {
+      return;
+    }
+
+    const existingRecord = (records[activeModule] || []).find((record) => String(record.id) === String(routeRecordId));
+    if (existingRecord) {
+      setSelectedRecord(existingRecord);
+      return;
+    }
+
+    fetch(`${API_BASE}/${activeModule}/${routeRecordId}`)
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Record unavailable")))
+      .then((payload) => {
+        const record = payload.data?.[0];
+        if (record) {
+          setSelectedRecord(record);
+        } else {
+          setToast(`${singular(activeModule)} not found`);
+          navigateToModule(activeModule, { replace: true });
+          window.setTimeout(() => setToast(""), 3000);
+        }
+      })
+      .catch(() => {
+        setToast(`${singular(activeModule)} could not be loaded`);
+        window.setTimeout(() => setToast(""), 3000);
+      });
+  }, [activeModule, routeRecordId, records]);
 
   useEffect(() => {
     const formModule = createModule || editing?.moduleName;
@@ -368,7 +432,7 @@ function App() {
             moduleName={activeModule}
             records={activeRecords}
             columns={moduleColumns[activeModule] || []}
-            onSelect={setSelectedRecord}
+            onSelect={(record) => navigateToRecord(activeModule, record)}
             onCreate={() => formConfigs[activeModule] ? setCreateModule(activeModule) : setToast(`${singular(activeModule)} create is next`)}
             onImport={() => formConfigs[activeModule] ? setImportModule(activeModule) : setToast(`${singular(activeModule)} import is next`)}
             dealViewMode={dealViewMode}
@@ -382,7 +446,7 @@ function App() {
         <DetailPanel
           moduleName={activeModule}
           record={selectedRecord}
-          onClose={() => setSelectedRecord(null)}
+          onClose={() => navigateToModule(activeModule)}
           onEdit={() => setEditing({ moduleName: activeModule, record: selectedRecord })}
           onDelete={() => setDeleteTarget({ moduleName: activeModule, record: selectedRecord })}
           onConvert={() => setConvertTarget(selectedRecord)}
