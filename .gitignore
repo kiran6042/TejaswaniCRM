@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Frontend build and cache output
+frontend/dist/
+frontend/.vite/
+
+# Java/Maven build output
+target/
+backend/target/
+
+# Local tool installs and dependency caches
+tools/Git/
+tools/git.cmd
+tools/m2-repository/
+tools/apache-maven-*/
+tools/*.zip
+
+# Logs and runtime output
+*.log
+backend/target/run-logs/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
