@@ -766,6 +766,9 @@ Core entities:
 - [x] Add Campaigns.
 - [x] Add Notes and activity timeline.
 - [x] Add fixed Reports.
+- [x] Preserve module URLs on refresh.
+- [x] Add record detail URLs.
+- [x] Add backend SPA fallback for production refresh support.
 - [ ] Add CSV import for core modules. Implementation is complete at build level; manual/browser submit verification is still pending.
 - [ ] Add role/owner fields if multi-user support is needed.
 
@@ -897,8 +900,9 @@ Recommended order:
 
 1. Manually verify CSV import submit for at least Leads and Campaigns in Chrome.
 2. Add custom views, filters, sorting, column settings, and pagination backed by the database.
-3. Add authentication and roles after the core CRM workflow is stable.
-4. Revisit Zoho CRM only when exact behavior is needed for conversion, forms, custom views, import, or email composer.
+3. Add loading and not-found states for direct record-detail routes.
+4. Add authentication and roles after the core CRM workflow is stable.
+5. Revisit Zoho CRM only when exact behavior is needed for conversion, forms, custom views, import, or email composer.
 
 ### Step Status Updates
 
@@ -978,6 +982,9 @@ Recommended order:
 - Chrome UI verification for recent changes: completed. In the user's Chrome browser at `http://127.0.0.1:5191/`, verified Lead detail Notes can create a note, Timeline shows the note, Open Activities loads its empty state, and the temporary note was deleted. Verified Campaigns list displays a backend-created campaign, Campaign detail opens, delete confirmation works, the campaign is removed from the list, and no Chrome console errors were reported.
 - Fixed Reports implementation: completed and browser verified. Added `GET /api/crm/v1/reports` with sales pipeline by stage, leads by status/source, activities by type, and campaign performance. Updated the Reports page to render fixed report tables and KPI cards. Backend `mvn test`, frontend `npm run build`, and browser verification passed with no console errors.
 - CSV import implementation: completed at build level. Added reusable Import action and CSV import modal for modules with create forms, including expected-header display, file/text CSV input, quoted CSV parsing, required-field checks, and sequential create API calls. Frontend `npm run build` passed. Browser verification confirmed the Leads import modal opens and shows expected headers, but automated text/file entry is blocked by the browser automation clipboard/file-input limitation, so submit verification remains pending for manual Chrome testing.
+- Module URL refresh support: completed. Frontend module state is now URL-backed, so routes such as `/leads`, `/contacts`, `/deals`, and `/reports` preserve the active module after refresh. Browser back/forward support was added, and invalid frontend paths fall back to Home.
+- Record detail URL support: completed. Routes such as `/leads/{recordId}` and `/deals/{recordId}` restore the module and detail panel after refresh when the record exists. List rows and deal cards update the URL, and detail Back returns to the module route.
+- Production SPA fallback: completed. Added a Spring MVC fallback controller that forwards extensionless frontend routes to `index.html` while excluding `/api`, OpenAPI/Swagger, actuator, and asset/file-extension paths. Backend compile verification passed with `mvn test` using the project-local Maven cache.
 
 ## Zoho Recheck Queue
 
