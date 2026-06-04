@@ -82,6 +82,10 @@ public class CrmTaskDetails extends BaseCrmEntity {
         this.subject = subject;
     }
 
+    public void setOwner(CrmUserDetails owner) {
+        this.owner = owner;
+    }
+
     public void setStatus(String status) {
         this.status = status;
     }

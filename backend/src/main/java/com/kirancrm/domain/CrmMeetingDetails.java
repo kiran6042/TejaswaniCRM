@@ -82,6 +82,10 @@ public class CrmMeetingDetails extends BaseCrmEntity {
         this.title = title;
     }
 
+    public void setOwner(CrmUserDetails owner) {
+        this.owner = owner;
+    }
+
     public void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
     }

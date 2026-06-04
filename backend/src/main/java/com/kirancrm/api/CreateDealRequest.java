@@ -13,6 +13,11 @@ public record CreateDealRequest(
         @Size(max = 80) String stage,
         Integer probability,
         LocalDate closingDate,
+        @Size(max = 80) String type,
+        @Size(max = 180) String nextStep,
+        @Size(max = 180) String campaignSource,
+        Integer salesCycleDuration,
+        Integer overallSalesDuration,
         @Size(max = 800) String description
 ) {
 }

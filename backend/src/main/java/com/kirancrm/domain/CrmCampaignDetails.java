@@ -99,6 +99,10 @@ public class CrmCampaignDetails extends BaseCrmEntity {
         this.name = name;
     }
 
+    public void setOwner(CrmUserDetails owner) {
+        this.owner = owner;
+    }
+
     public void setType(String type) {
         this.type = type;
     }

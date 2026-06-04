@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS CrmCustomViewDetails (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    owner_id BIGINT UNSIGNED NULL,
+    module_api_name VARCHAR(80) NOT NULL,
+    name VARCHAR(160) NOT NULL,
+    filter_field VARCHAR(120) NULL,
+    filter_operator VARCHAR(40) NOT NULL DEFAULT 'contains',
+    filter_value VARCHAR(400) NULL,
+    related_filter VARCHAR(120) NULL,
+    sort_by VARCHAR(120) NULL,
+    sort_order VARCHAR(20) NOT NULL DEFAULT 'asc',
+    per_page INT NOT NULL DEFAULT 25,
+    visible_columns VARCHAR(1200) NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_custom_view_owner_module_name (owner_id, module_api_name, name),
+    KEY idx_custom_view_module (module_api_name),
+    CONSTRAINT fk_custom_view_owner FOREIGN KEY (owner_id) REFERENCES CrmUserDetails(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

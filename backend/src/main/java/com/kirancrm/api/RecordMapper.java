@@ -1,11 +1,13 @@
 package com.kirancrm.api;
 
 import com.kirancrm.domain.CrmAccountDetails;
+import com.kirancrm.domain.CrmAttachmentDetails;
 import com.kirancrm.domain.CrmCallDetails;
 import com.kirancrm.domain.CrmCampaignDetails;
 import com.kirancrm.domain.CrmContactDetails;
 import com.kirancrm.domain.CrmDealDetails;
 import com.kirancrm.domain.CrmLeadDetails;
+import com.kirancrm.domain.CrmMailDetails;
 import com.kirancrm.domain.CrmMeetingDetails;
 import com.kirancrm.domain.CrmNoteDetails;
 import com.kirancrm.domain.CrmTaskDetails;
@@ -27,6 +29,22 @@ public final class RecordMapper {
         record.put("Phone", lead.getPhone());
         record.put("Lead_Source", lead.getLeadSource());
         record.put("Lead_Status", lead.getLeadStatus());
+        record.put("Rating", lead.getRating());
+        record.put("Annual_Revenue", lead.getAnnualRevenue());
+        record.put("Salutation", lead.getSalutation());
+        record.put("Title", lead.getTitle());
+        record.put("Mobile", lead.getMobile());
+        record.put("Fax", lead.getFax());
+        record.put("Website", lead.getWebsite());
+        record.put("Industry", lead.getIndustry());
+        record.put("Number_of_Employees", lead.getNumberOfEmployees());
+        record.put("Secondary_Email", lead.getSecondaryEmail());
+        record.put("Street", lead.getStreet());
+        record.put("City", lead.getCity());
+        record.put("State", lead.getState());
+        record.put("Country", lead.getCountry());
+        record.put("Zip_Code", lead.getZipCode());
+        record.put("Description", lead.getDescription());
         record.put("Converted", lead.isConverted());
         record.put("Converted_Time", lead.getConvertedAt());
         record.put("Converted_Account_Id", lead.getConvertedAccountId());
@@ -41,11 +59,31 @@ public final class RecordMapper {
         Map<String, Object> record = base(account.getId(), account.getOwner());
         record.put("Account_Name", account.getName());
         record.put("Account_Type", account.getAccountType());
+        record.put("Parent_Account_Id", account.getParentAccount() == null ? null : account.getParentAccount().getId());
+        record.put("Parent_Account", account.getParentAccount() == null ? null : account.getParentAccount().getName());
+        record.put("Account_Number", account.getAccountNumber());
+        record.put("Account_Site", account.getAccountSite());
         record.put("Industry", account.getIndustry());
         record.put("Website", account.getWebsite());
         record.put("Phone", account.getPhone());
         record.put("Annual_Revenue", account.getAnnualRevenue());
         record.put("Employees", account.getEmployees());
+        record.put("Fax", account.getFax());
+        record.put("Ownership", account.getOwnership());
+        record.put("Rating", account.getRating());
+        record.put("SIC_Code", account.getSicCode());
+        record.put("Ticker_Symbol", account.getTickerSymbol());
+        record.put("Billing_Street", account.getBillingStreet());
+        record.put("Billing_City", account.getBillingCity());
+        record.put("Billing_State", account.getBillingState());
+        record.put("Billing_Country", account.getBillingCountry());
+        record.put("Billing_Zip", account.getBillingZip());
+        record.put("Shipping_Street", account.getShippingStreet());
+        record.put("Shipping_City", account.getShippingCity());
+        record.put("Shipping_State", account.getShippingState());
+        record.put("Shipping_Country", account.getShippingCountry());
+        record.put("Shipping_Zip", account.getShippingZip());
+        record.put("Description", account.getDescription());
         record.put("Created_Time", account.getCreatedAt());
         record.put("Modified_Time", account.getUpdatedAt());
         return record;
@@ -63,6 +101,30 @@ public final class RecordMapper {
         record.put("Mobile", contact.getMobile());
         record.put("Title", contact.getTitle());
         record.put("Department", contact.getDepartment());
+        record.put("Reports_To_Contact_Id", contact.getReportsToContact() == null ? null : contact.getReportsToContact().getId());
+        record.put("Reports_To", contact.getReportsToContact() == null ? null : contact.getReportsToContact().getFullName());
+        record.put("Salutation", contact.getSalutation());
+        record.put("Lead_Source", contact.getLeadSource());
+        record.put("Assistant", contact.getAssistant());
+        record.put("Assistant_Phone", contact.getAssistantPhone());
+        record.put("Date_of_Birth", contact.getDateOfBirth());
+        record.put("Home_Phone", contact.getHomePhone());
+        record.put("Other_Phone", contact.getOtherPhone());
+        record.put("Fax", contact.getFax());
+        record.put("Secondary_Email", contact.getSecondaryEmail());
+        record.put("Skype_ID", contact.getSkypeId());
+        record.put("Twitter", contact.getTwitter());
+        record.put("Mailing_Street", contact.getMailingStreet());
+        record.put("Mailing_City", contact.getMailingCity());
+        record.put("Mailing_State", contact.getMailingState());
+        record.put("Mailing_Country", contact.getMailingCountry());
+        record.put("Mailing_Zip", contact.getMailingZip());
+        record.put("Other_Street", contact.getOtherStreet());
+        record.put("Other_City", contact.getOtherCity());
+        record.put("Other_State", contact.getOtherState());
+        record.put("Other_Country", contact.getOtherCountry());
+        record.put("Other_Zip", contact.getOtherZip());
+        record.put("Description", contact.getDescription());
         record.put("Created_Time", contact.getCreatedAt());
         record.put("Modified_Time", contact.getUpdatedAt());
         return record;
@@ -80,6 +142,12 @@ public final class RecordMapper {
         record.put("Probability", deal.getProbability());
         record.put("Expected_Revenue", deal.getExpectedRevenue());
         record.put("Closing_Date", deal.getClosingDate());
+        record.put("Type", deal.getType());
+        record.put("Next_Step", deal.getNextStep());
+        record.put("Campaign_Source", deal.getCampaignSource());
+        record.put("Sales_Cycle_Duration", deal.getSalesCycleDuration());
+        record.put("Overall_Sales_Duration", deal.getOverallSalesDuration());
+        record.put("Description", deal.getDescription());
         record.put("Created_Time", deal.getCreatedAt());
         record.put("Modified_Time", deal.getUpdatedAt());
         return record;
@@ -147,6 +215,38 @@ public final class RecordMapper {
         record.put("Parent_Id", note.getRelatedRecordId());
         record.put("Created_By", owner(note.getAuthor()));
         record.put("Created_Time", note.getCreatedAt());
+        return record;
+    }
+
+    public static Map<String, Object> attachment(CrmAttachmentDetails attachment) {
+        Map<String, Object> record = new LinkedHashMap<>();
+        record.put("id", attachment.getId());
+        record.put("Attachment_Name", attachment.getName());
+        record.put("File_Type", attachment.getFileType());
+        record.put("File_Size", attachment.getFileSize());
+        record.put("Parent_Module", attachment.getRelatedModule());
+        record.put("Parent_Id", attachment.getRelatedRecordId());
+        record.put("Owner", owner(attachment.getOwner()));
+        record.put("Created_Time", attachment.getCreatedAt());
+        return record;
+    }
+
+    public static Map<String, Object> email(CrmMailDetails email) {
+        Map<String, Object> record = new LinkedHashMap<>();
+        record.put("id", email.getId());
+        record.put("Mail_Type", email.getMailType());
+        record.put("Subject", email.getSubject());
+        record.put("To", email.getRecipients());
+        record.put("Body", email.getBody());
+        record.put("Status", email.getStatus());
+        record.put("Provider_Status", email.getProviderStatus());
+        record.put("Error_Message", email.getErrorMessage());
+        record.put("Parent_Module", email.getRelatedModule());
+        record.put("Parent_Id", email.getRelatedRecordId());
+        record.put("Owner", owner(email.getOwner()));
+        record.put("Scheduled_Time", email.getScheduledAt());
+        record.put("Sent_Time", email.getSentAt());
+        record.put("Created_Time", email.getCreatedAt());
         return record;
     }
 

@@ -368,6 +368,113 @@ Recommended report features:
 - Account/deal summary.
 - Simple chart builder can come later; MVP can use fixed reports.
 
+## Forecasts
+
+Purpose: track quota, weighted pipeline, and sales commitments across owners and periods.
+
+Recommended forecast features:
+
+- Forecast module in navigation.
+- Period selector for current quarter, next quarter, and current month.
+- Owner-level target management.
+- Forecast rollups for target, weighted forecast, commit, best case, and pipeline.
+- Deal-level forecast category: Pipeline, Best Case, Commit, Omitted.
+- Rollup tables by stage and owner.
+
+## Workflow Automations
+
+Purpose: automate routine follow-up, notifications, approvals, and escalations from CRM record changes.
+
+Recommended workflow features:
+
+- Automation module in navigation.
+- Workflow rules with module, trigger, condition, action, and active state.
+- Rule builder for common Leads, Deals, and Cases automation patterns.
+- Matching-record preview before saving a rule.
+- Manual run action for testing a rule.
+- Execution log showing rule, record, result, and time.
+
+## Blueprints
+
+Purpose: guide records through controlled sales, lead, and support processes with explicit stages and allowed transitions.
+
+Recommended blueprint features:
+
+- Blueprint module in navigation.
+- Process library for Deals, Leads, and Cases.
+- Visual stage map for the selected process.
+- Transition checklist showing required review items.
+- Records currently governed by the selected blueprint.
+- Guided transition button that advances a record to the next stage.
+- Transition history with record, from/to state, user, and time.
+
+## Scoring and Assignment
+
+Purpose: prioritize leads and route them to the right owner using scoring and assignment rules.
+
+Recommended scoring and assignment features:
+
+- Scoring module in navigation.
+- Lead scoring rules with field, operator, score, and active state.
+- Lead score list with hot/warm/cold grading.
+- Assignment rules with condition, target owner, and active state.
+- Manual assignment action for a scored lead.
+- Assignment log showing lead, rule, owner, and time.
+
+## Territories
+
+Purpose: segment accounts and pipeline by region, business rule, and owner responsibility.
+
+Recommended territory features:
+
+- Territory module in navigation.
+- Territory rules with name, region, owner, matching condition, target, and active state.
+- Territory cards with matched accounts, target, and pipeline rollup.
+- Territory editor for creating and updating rules.
+- Account list showing matched territory, open deals, and pipeline.
+- Manual account territory reassignment with assignment history.
+
+## Data Quality
+
+Purpose: help users keep CRM records clean, deduplicated, complete, and consistently formatted.
+
+Recommended data quality features:
+
+- Data Quality module in navigation.
+- Duplicate candidate groups for Leads, Contacts, and Accounts.
+- Missing-field checks for common required CRM fields.
+- Standardization suggestions for casing and website formatting.
+- Merge/resolve action for duplicate groups.
+- Ignore action for known/accepted quality issues.
+- Quality log showing module, subject, action, and time.
+
+## Audit Logs
+
+Purpose: give administrators a compliance view of user actions, security-sensitive events, and CRM data changes.
+
+Recommended audit log features:
+
+- Audit Logs module in navigation.
+- Event timeline with module, action, actor, record, time, risk, and detail.
+- Filters by module, action, and risk level.
+- High/medium/low risk indicators.
+- Review notes and reviewed-state tracking.
+- Export preparation history for filtered audit events.
+- Review summary showing security events, data changes, and coverage.
+
+## Client Portal
+
+Purpose: manage customer-facing access to cases, invoices, documents, and portal activity.
+
+Recommended client portal features:
+
+- Client Portal module in navigation.
+- Portal contact list with account, email, access areas, status, and last login.
+- Invite action and portal access status controls.
+- Customer-visible case list filtered by account.
+- Shared invoice and document summary.
+- Portal activity log for invitations, logins, and viewed records.
+
 ## Record Detail Pattern
 
 The available records in the inspected CRM allowed detail-view checks for Leads, Contacts, Accounts, and Deals. Other modules either had no visible records or loaded as onboarding/empty states, so their detail views are specified by applying the same Zoho pattern to their module-specific fields.
@@ -898,11 +1005,17 @@ Current environment notes:
 
 Recommended order:
 
-1. Manually verify CSV import submit for at least Leads and Campaigns in Chrome.
-2. Add custom views, filters, sorting, column settings, and pagination backed by the database.
-3. Add loading and not-found states for direct record-detail routes.
-4. Add authentication and roles after the core CRM workflow is stable.
-5. Revisit Zoho CRM only when exact behavior is needed for conversion, forms, custom views, import, or email composer.
+1. Verify horizontal table scroll in the UI for Leads, Deals, Contacts, and Campaigns after refresh.
+2. Add stronger role enforcement for restricted actions and admin-only user management.
+3. Add user management screen for admins: users, roles, status, and password reset/set flow.
+4. Add bulk actions: multi-select, bulk delete, bulk status update, and bulk owner assignment.
+5. Improve import workflow with result summary, failed-row details, validation errors, and duplicate hints.
+6. Revisit Zoho CRM only when exact behavior is needed for conversion, forms, custom views, import, email composer, or role behavior.
+7. Add functional global search across loaded CRM records.
+8. Add row-level quick actions for open, edit, and admin delete.
+9. Expand detail related-list tabs for existing account/contact/deal relationships.
+10. Add a local email composer workflow from detail pages.
+11. Run final build and browser verification for the new interaction set.
 
 ### Step Status Updates
 
@@ -985,6 +1098,112 @@ Recommended order:
 - Module URL refresh support: completed. Frontend module state is now URL-backed, so routes such as `/leads`, `/contacts`, `/deals`, and `/reports` preserve the active module after refresh. Browser back/forward support was added, and invalid frontend paths fall back to Home.
 - Record detail URL support: completed. Routes such as `/leads/{recordId}` and `/deals/{recordId}` restore the module and detail panel after refresh when the record exists. List rows and deal cards update the URL, and detail Back returns to the module route.
 - Production SPA fallback: completed. Added a Spring MVC fallback controller that forwards extensionless frontend routes to `index.html` while excluding `/api`, OpenAPI/Swagger, actuator, and asset/file-extension paths. Backend compile verification passed with `mvn test` using the project-local Maven cache.
+- Database-backed list controls: completed. Module list APIs now support saved views, field filters, sort field/order, and pagination using JPA specifications. Frontend module views now expose saved view selection, field filter input, sort controls, refresh, column selection, page size, and previous/next paging.
+- Database-backed list verification: completed. Backend `mvn test`, backend `mvn package -DskipTests`, and frontend `npm run build` passed. Live API checks passed for Leads, Deals, and Tasks list queries with saved views, filters, sorting, and pagination. Frontend route `/leads` served successfully from the running Vite app.
+- Direct record route states: completed. Frontend detail URLs now show explicit loading, not-found, and load-error side panels instead of relying on a toast redirect. Single-record API responses now report `info.count` as `0` when a record is missing.
+- Direct record route verification: completed. Backend `mvn test`, backend `mvn package -DskipTests`, and frontend `npm run build` passed. Live API verification confirmed `/api/crm/v1/Leads/999999` returns empty data with `count: 0`, and list filtering/sorting still works after the backend restart.
+- CSV import manual verification: completed by user. Leads import submit worked from the UI using the sample CSV file.
+- Basic authentication and ownership: completed. Added password-backed dev login endpoints, current-user lookup, seeded sales user, frontend sign-in screen, sign-out control, role display, and authenticated API requests through `X-CRM-USER`.
+- Basic authentication verification: completed. Backend `mvn test`, backend `mvn package -DskipTests`, and frontend `npm run build` passed. Flyway V5 added `password_hash` and seeded `sales@kirancrm.local`. Live API login works for `admin@kirancrm.local` with password `Kiran@123`. A temporary lead created as `sales@kirancrm.local` was owned by the sales user, appeared in that user's `My Leads` view, and was deleted after verification.
+- Login UX cleanup: completed. Login form now opens without prefilled email/password values and uses normal browser autocomplete attributes.
+- Logout confirmation: completed. Clicking the profile/user chip now opens an account menu. Logout is available from that menu and requires confirmation before clearing the session.
+- Record table horizontal scroll: completed at build level. Record list tables now allow horizontal scrolling when columns exceed the visible width, and table width preserves wide column content instead of clipping right-side columns. Frontend `npm run build` passed after the fix. Manual UI verification is pending in Chrome.
+- Step 1 horizontal table scroll verification: completed. Chrome verification at `http://127.0.0.1:5191/leads` after refresh confirmed the record table is wider than the list viewport and horizontal scrolling is available.
+- Step 2 role enforcement: completed. Backend now requires Administrator role for delete, bulk delete, bulk owner assignment, and user-management APIs; sales-user API verification returned `403` for restricted users/delete requests, while admin user listing succeeded. Frontend hides admin-only Users navigation and delete controls for non-admin users.
+- Step 3 admin user management screen: completed. Added an admin-only Users module with user table, Add User/Edit User modal, role/status fields, and optional password reset/set flow. Chrome verification confirmed sales users see an access-denied state at `/usersadmin`, while admin users see the Users navigation, Add User action, and existing user rows.
+- Step 4 bulk actions: completed. Added record multi-select, bulk toolbar, bulk status update, bulk owner assignment, and admin-only bulk delete. API verification created temporary leads, bulk-updated Lead Status to `Qualified`, reassigned owner to `sales@kirancrm.local`, and bulk-deleted the temporary records. Chrome verification confirmed the list toolbar exposes Update Status, Assign Owner, Delete, Apply, and Clear after selecting records.
+- Step 5 import workflow result handling: completed. CSV import now shows a result summary, failed-row details, required-field validation errors, and duplicate hints before submit. Chrome verification used an invalid Leads CSV and confirmed the modal displayed `0 imported, 2 failed, 3 total`, a missing Last Name error, and a duplicate `lastName` hint without creating records.
+- Step 6 global search: completed at build level. The top search box now searches loaded CRM records across modules, shows a compact result panel with module/owner context, and opens the selected record detail route. Frontend `npm run build` passed after the change.
+- Step 7 row-level quick actions: completed at build level. List rows now expose a More actions menu with Open, Edit, and admin-only Delete while preserving row-click open behavior and checkbox bulk selection behavior. Frontend `npm run build` passed after the change.
+- Step 8 related-list detail tabs: completed at build level. Detail panels now use module-specific related tabs: Accounts show Contacts and Deals, Contacts show Deals, and those tabs load existing backend related-list data into compact related-record rows. Frontend `npm run build` passed after the change.
+- Step 9 email composer workflow: completed at build level. Detail-page `Send Email` now opens a Compose Email modal with recipient, subject, and message fields, prefills the record email when present, validates recipient/subject, and confirms with an `Email prepared` toast. Frontend `npm run build` passed after the change.
+- Step 10 new interaction verification: completed. Frontend `npm run build`, backend `mvn test` with the project-local Maven cache, and live dashboard API checks passed. Chrome verification at `http://127.0.0.1:5191` confirmed the search input, row action controls, detail `Send Email` button, and Account related Contacts tab render correctly with live related data and no browser console errors.
+- Step 11 Feeds workspace: completed at build level. Added a Feeds module to navigation with a team-feed workspace, post composer, feed character count, and activity-style feed cards seeded with CRM updates. Frontend `npm run build` passed after the change.
+- Step 12 Documents workspace: completed at build level. Added a Documents module to navigation with a document library, searchable/filterable document rows, linked-module metadata, and an attach-document form for adding file metadata. Frontend `npm run build` passed after the change.
+- Step 13 Visits workspace: completed at build level. Added a Visits module to navigation with website visitor KPIs, status filtering, source/page details, visitor status pills, and a Convert action that marks a visit for lead creation and opens the Lead form. Frontend `npm run build` passed after the change.
+- Step 14 Projects workspace: completed at build level. Added a Projects module to navigation with delivery project cards, account/deal links, status filtering, inline status changes, progress bars, due dates, owners, and milestone chips. Frontend `npm run build` passed after the change.
+- Step 15 Approvals workspace and module verification: completed. Added an Approvals module to navigation with Lead/Contact approval queue cards, pending/approved KPIs, approve/reject actions, and decision state. Verification passed with frontend `npm run build`, backend `mvn test`, live dashboard API check, and Chrome checks for `/feeds`, `/documents`, `/visits`, `/projects`, and `/approvals`; all five pages rendered expected headings/content with no browser console errors.
+- Step 16 Attachments related tab: completed at build level. Detail panels now have a functional Attachments tab with seeded record-specific attachments, attachment metadata rows, and an Attach form for adding file metadata locally. Frontend `npm run build` passed after the change.
+- Step 17 Emails related tab: completed at build level. Detail panels now render an Emails related list with `Mails`, `Drafts`, and `Scheduled` sub-tabs, seeded email rows, timestamps/statuses, and a `Compose Email` action wired to the existing composer. Frontend `npm run build` passed after the change.
+- Step 18 Closed Activities related tab: completed at build level. Detail panels now include Closed Activities with completed task/call style rows. Frontend `npm run build` passed after the change.
+- Step 19 Campaigns related tab: completed at build level. Lead, Contact, Account, Deal, and Campaign detail panels now expose campaign-related rows. Frontend `npm run build` passed after the change.
+- Step 20 Account hierarchy/member accounts tab: completed at build level. Account detail panels now include Member Accounts with child-account style rows. Frontend `npm run build` passed after the change.
+- Step 21 Contact reporting hierarchy tab: completed at build level. Contact detail panels now include Reporting Contacts with hierarchy-style rows. Frontend `npm run build` passed after the change.
+- Step 22 Related-list verification: completed at build level. Frontend `npm run build` passed for Closed Activities, Campaigns, Member Accounts, and Reporting Contacts detail-tab updates.
+- Step 23 Deal contact roles, competitors, and social association tabs: completed at build level. Deal detail panels now include Contact Roles with add/unassign behavior and Competitors with add behavior. Lead, Contact, and Account detail panels now include Social association with network and handle capture. Frontend `npm run build` passed; local frontend and backend endpoints returned HTTP 200. Chrome visual automation was unavailable in this session because the browser-control runtime tool was not exposed.
+- Step 24 Custom view management: completed and Chrome verified. Module lists now support local custom views with name, filter field/value, sort, page size, and visible columns. Chrome verification saved a temporary Leads custom view, confirmed it appeared in the view dropdown and Manage dialog, deleted it, and found no console errors.
+- Step 25 Tasks Kanban workflow: completed at build/API level. Tasks now default to a Kanban/List switch, group cards by status, show priority/due-date context and overdue counts, and persist card status changes through the Tasks bulk-status API. Frontend `npm run build` passed, `/tasks` returned HTTP 200, and a temporary API task was moved from `Not Started` to `In Progress` then deleted.
+- Step 26 Meetings calendar workflow: completed and Chrome verified. Meetings now default to a Calendar/List switch with day-grouped agenda columns, meeting time, location, related-record context, and an Edit shortcut on each event card. Frontend `npm run build` passed, `/meetings` and the Meetings API returned HTTP 200, temporary API/Chrome meetings were created and deleted, Chrome confirmed Calendar/List switching, event rendering, Edit Meeting modal values, and no console errors.
+- Step 27 Calls timeline workflow: completed at build/API level. Calls now default to a Timeline/List switch with call-type lanes, call date/time, duration, related-record context, and Edit shortcuts. Frontend `npm run build` passed, `/calls` and the Calls API returned HTTP 200, and temporary API/Chrome setup calls were created/read/deleted. Chrome UI verification is pending because the Chrome security policy blocked navigation to `http://127.0.0.1:5191` in this session.
+- Step 28 Detail quick activity creation: completed at build/API level. Record detail Open Activities now has Add Task, Add Call, and Add Meeting actions that open the existing create forms with the current record prefilled as Related Module and Related Record ID. Frontend `npm run build` passed, `/leads` and Leads API returned HTTP 200, and temporary Task/Call/Meeting records linked to Lead `1` appeared in that Lead's Open Activities related list before cleanup. Chrome UI verification is pending because the Chrome security policy blocked navigation to `http://127.0.0.1:5191` in this session.
+- Step 29 Products workspace: completed at build level. Added a Products module to navigation with product catalog KPIs, category filtering, product code/vendor/category fields, unit price, tax rate, stock context, and inline active/inactive status changes.
+- Step 30 Quotes workflow: completed at build level. Added a Quotes module with quote KPIs, stage filtering, account/deal linkage, line items, tax and discount rollups, quote totals, validity dates, and inline quote stage changes.
+- Step 31 Sales Orders workflow: completed at build level. Added a Sales Orders module with order fulfillment KPIs, status filtering, quote linkage, due dates, order value, fulfillment notes, and inline order status changes.
+- Step 32 Invoices workflow: completed at build level. Added an Invoices module with invoice KPIs, status filtering, sales-order linkage, due dates, invoice value, outstanding balance, and inline payment/status changes.
+- Step 33 Inventory/transaction module verification: partially completed. Frontend `npm run build` passed and local routes `/products`, `/quotes`, `/salesorders`, and `/invoices` returned HTTP 200 from the running Vite app. Chrome visual verification is pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 34 Product catalog refinement: completed at build level. Products now support catalog text search plus category and active/inactive filters.
+- Step 35 Quote-to-order workflow: completed at build level. Quotes now expose a Create Sales Order action that accepts the quote and creates a confirmed sales order if one does not already exist.
+- Step 36 Sales-order-to-invoice workflow: completed at build level. Sales Orders now expose a Create Invoice action that marks the order delivered and creates a sent invoice if one does not already exist.
+- Step 37 Invoice payment workflow: completed at build level. Invoices now show outstanding balance in the transaction row and expose a Record Payment action that clears the balance and marks the invoice paid.
+- Step 38 Commerce workflow verification: partially completed. Frontend `npm run build` passed and local routes `/products`, `/quotes`, `/salesorders`, and `/invoices` returned HTTP 200 from the running Vite app. Chrome visual verification is pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 39 Vendors workspace: completed at build level. Added a Vendors module to navigation with vendor search, active/inactive filtering, vendor spend/open-PO metrics, owner/contact context, and inline status changes.
+- Step 40 Purchase Orders workflow: completed at build level. Added a Purchase Orders module with procurement KPIs, status filtering, vendor/product rows, due dates, open value, received value, and inline receive/cancel status changes.
+- Step 41 Cases workspace: completed at build level. Added a Cases module with support KPIs, status and priority filtering, kanban-style case lanes, account/contact context, due dates, and inline case status changes.
+- Step 42 Solutions workspace: completed at build level. Added a Solutions module with knowledge-base search, category filtering, article state, owner, case-usage counts, and draft/published/archive status changes.
+- Step 43 New module verification: completed. Frontend `npm run build` passed, local routes `/vendors`, `/purchaseorders`, `/cases`, and `/solutions` returned HTTP 200, and Chrome verification confirmed each page rendered expected headings/content, core filters/status controls worked, and no browser console errors were reported.
+- Step 44 Cases SLA workflow: completed at build level. Cases now show channel, age/SLA context, SLA breach-risk KPI, channel filtering, and an Escalate action that moves open cases into the escalated lane.
+- Step 45 Case-to-Solution workflow: completed at build level. Cases now suggest matching published Solutions by topic and can link a suggested article to a case, updating case status and article usage count.
+- Step 46 Solutions knowledge-base workflow: completed at build level. Solutions now include summaries, preview selection, helpful-vote tracking, and richer search across article summary text.
+- Step 47 Approval queue workflow: completed at build level. Approvals now include module/status filters, reviewer notes, retained rejected records, and visible decision metadata.
+- Step 48 Approval rules workflow: completed at build/local route level. Approvals now include a rules panel with active toggles, approver/condition context, and active-rule KPI; frontend build passed and `/approvals` returned HTTP 200 from the local Vite app.
+- Step 49 Rule-driven approval queue: completed at build/local route level. Active approval rules now generate the approval queue across Leads, Contacts, and Deals, with the triggering rule and condition shown on each queue item. Approval decisions retain reviewer notes and decision history for the current filters.
+- Step 50 Approval rule management refinement: completed at build/local route level. Approvals now support creating and editing rules from the workspace, including module-specific condition choices, approver assignment, and active-state control.
+- Step 51 Approval workflow verification: partially completed. Frontend `npm run build` passed, local `/approvals` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 52 Forecasts module: completed at build level. Added Forecasts to CRM navigation with a dedicated `/forecasts` workspace for sales forecast management.
+- Step 53 Forecast rollups: completed at build level. Forecasts now compute target, weighted forecast, commit, best-case, pipeline, and attainment metrics from Deals.
+- Step 54 Forecast target and owner workflow: completed at build level. Forecasts now include period and owner filters plus editable owner-level targets.
+- Step 55 Deal forecast categories: completed at build level. Each deal can be classified as Pipeline, Best Case, Commit, or Omitted, and rollups update from those categories.
+- Step 56 Forecast workflow verification: partially completed. Frontend `npm run build` passed, local `/forecasts` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 57 Workflow automations module: completed at build level. Added Automations to CRM navigation with a dedicated `/automations` workspace for workflow rule management.
+- Step 58 Workflow rule model and execution state: completed at build level. Added seeded workflow rules, execution logs, active/inactive toggles, run counts, and last-run metadata.
+- Step 59 Workflow rule builder: completed at build level. Added a rule builder with module-specific triggers, conditions, actions, active-state control, and matching-record preview.
+- Step 60 Workflow execution actions: completed at build level. Manual rule execution now records an execution log, updates rule run metadata, and can queue a follow-up task for matching CRM records.
+- Step 61 Workflow automation verification: partially completed. Frontend `npm run build` passed, local `/automations` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 62 Blueprints module: completed at build level. Added Blueprints to CRM navigation with a dedicated `/blueprints` workspace.
+- Step 63 Blueprint process library: completed at build level. Added seeded Deal, Lead, and Case blueprint definitions with stages, owner, active state, and transition checklists.
+- Step 64 Guided blueprint transitions: completed at build level. Blueprint records now show current stage and can advance through the allowed next stage while recording transition history.
+- Step 65 Blueprint process visualization: completed at build level. The Blueprints workspace now includes stage maps, stage record counts, process cards, checklist chips, governed record rows, and transition history.
+- Step 66 Blueprint workflow verification: partially completed. Frontend `npm run build` passed, local `/blueprints` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 67 Scoring module: completed at build level. Added Scoring to CRM navigation with a dedicated `/scoring` workspace for lead scoring and assignment.
+- Step 68 Lead scoring rules: completed at build level. Added seeded scoring rules with field/operator/value/score/active state and hot/warm/cold lead grading.
+- Step 69 Assignment rules workflow: completed at build level. Added assignment rules with conditions, owner routing, active toggles, and new/edit rule form.
+- Step 70 Lead assignment action and log: completed at build level. Scored leads now show recommended owner/rule, support assignment action, and record assignment history.
+- Step 71 Scoring workflow verification: partially completed. Frontend `npm run build` passed, local `/scoring` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 72 Territories module: completed at build level. Added Territories to CRM navigation with a dedicated `/territories` workspace.
+- Step 73 Territory rule model: completed at build level. Added seeded territories with region, owner, matching rule, target, active state, and assignment history.
+- Step 74 Territory rollups and matching: completed at build level. Territory cards now show matched accounts, target, and matched pipeline based on account/deal data.
+- Step 75 Territory reassignment workflow: completed at build level. Account rows show open deals, pipeline, current territory, and support manual territory reassignment with log entries.
+- Step 76 Territory workflow verification: partially completed. Frontend `npm run build` passed, local `/territories` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 77 Data Quality module: completed at build level. Added Data Quality to CRM navigation with a dedicated `/dataquality` workspace.
+- Step 78 Duplicate detection workflow: completed at build level. Data Quality now detects duplicate candidate groups across Leads, Contacts, and Accounts using common email, phone, website, and name fields.
+- Step 79 Missing-field and standardization checks: completed at build level. Data Quality now shows missing-field issues and standardization suggestions for lead source casing and account website formatting.
+- Step 80 Data quality actions and logs: completed at build level. Duplicate groups can be marked merged, quality issues can be ignored, and actions are written to a quality log.
+- Step 81 Data Quality verification: partially completed. Frontend `npm run build` passed, local `/dataquality` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 82 Audit Logs module: completed at build level. Added Audit Logs to CRM navigation with a dedicated `/auditlogs` workspace.
+- Step 83 Audit event model: completed at build level. Added seeded audit events with module, action, actor, record, time, risk, and detail fields.
+- Step 84 Audit filtering and risk workflow: completed at build level. Audit Logs now supports module/action/risk filters, high/medium/low risk indicators, and compliance KPIs.
+- Step 85 Audit review and export workflow: completed at build level. Audit events can be marked reviewed with notes, and filtered export preparation is tracked in an export history.
+- Step 86 Audit Logs verification: partially completed. Frontend `npm run build` passed, local `/auditlogs` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 87 Client Portal module: completed at build level. Added Client Portal to CRM navigation with a dedicated `/clientportal` workspace.
+- Step 88 Portal contact access workflow: completed at build level. Added portal contacts with account, email, access areas, status, last login, invite action, and status controls.
+- Step 89 Customer-visible records: completed at build level. Client Portal now shows customer-facing cases plus shared invoice/document summary by account.
+- Step 90 Portal activity workflow: completed at build level. Portal invitations and status updates now write to a portal activity log.
+- Step 91 Client Portal verification: partially completed. Frontend `npm run build` passed, local `/clientportal` returned HTTP 200, and the backend dashboard API returned HTTP 200. Chrome visual verification remains pending because the Chrome automation runtime tool was not exposed in this session.
+- Step 92 CSV import wizard refinement: completed and Chrome verified. Imports now include header-to-field mapping, duplicate matching by module field, skip/import duplicate policy, ready/skipped/needs-fix counters, and clearer import results. Frontend `npm run build` passed, and Chrome verified the Leads import modal at `/leads` with a duplicate email sample: mapping rendered, duplicate handling reported 1 skipped row and 1 ready row, and the clean verification tab had no console errors.
+- Step 93 Mass email workflow: completed and Chrome verified. Leads and Contacts list selections now expose a Mass Email bulk action that opens a multi-recipient composer with recipient review, missing-email skips, send/draft/schedule modes, and recipient chips. Frontend `npm run build` passed, and Chrome verified the Leads flow at `/leads`: two selected records opened the mass composer, scheduling completed with a toast, and the verification tab had no console errors.
+- Step 94 Detail More Options workflow: completed and Chrome verified. Detail headers now expose functional secondary actions: Clone opens a prefilled create form, Print Preview shows a printable record summary, Find and Merge Duplicates opens duplicate candidate review, and View Followers shows follower rows. Frontend `npm run build` passed, and Chrome verified these actions from a Lead detail page at `/leads` with no console errors.
+- Step 95 Detail macro workflow: completed and Chrome verified. Detail headers now expose `Run Macro`, with saved macro choices, one-click execution, run log updates, and queued macro activity rows that appear under Open Activities. Frontend `npm run build` passed, and Chrome verified the Leads detail flow at `/leads` with no console errors.
+- Step 96 Backend API test safety net: completed at test level. Added Spring MVC controller tests covering list envelope behavior, lead create validation, lead conversion, deal stage probability updates, notes related-list behavior, admin-only delete protection, dashboard rollups, and reports rollups. Backend Maven test lifecycle passed with 7 tests. Local frontend and backend smoke checks returned HTTP 200; Chrome visual verification was not available because the Chrome automation runtime tool was not exposed in this session.
 
 ## Zoho Recheck Queue
 

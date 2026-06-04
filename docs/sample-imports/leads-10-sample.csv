@@ -1,0 +1,11 @@
+firstName,lastName,company,email,phone,leadSource,leadStatus
+Aarav,Sharma,BluePeak Technologies,aarav.sharma@bluepeak.example,9001000001,Website,New
+Priya,Nair,GreenGrid Energy,priya.nair@greengrid.example,9001000002,Partner,Contacted
+Rohan,Mehta,Northstar Logistics,rohan.mehta@northstar.example,9001000003,Cold Call,New
+Ananya,Rao,Silverline Retail,ananya.rao@silverline.example,9001000004,Advertisement,Qualified
+Vikram,Iyer,CloudBridge Systems,vikram.iyer@cloudbridge.example,9001000005,Employee Referral,Contacted
+Neha,Kapoor,UrbanNest Realty,neha.kapoor@urbannest.example,9001000006,Website,New
+Siddharth,Menon,AxisPoint Consulting,siddharth.menon@axispoint.example,9001000007,Partner,Qualified
+Meera,Joshi,FreshCart Supplies,meera.joshi@freshcart.example,9001000008,Cold Call,Lost
+Karthik,Desai,PrimeWave Media,karthik.desai@primewave.example,9001000009,Advertisement,New
+Isha,Verma,NextOrbit Software,isha.verma@nextorbit.example,9001000010,Website,Contacted

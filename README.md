@@ -22,6 +22,12 @@ The backend exposes Zoho-style REST endpoints under:
 /api/crm/v1
 ```
 
+The compact API contract is documented in:
+
+```text
+docs/api-design.md
+```
+
 Current verified local backend port:
 
 ```text
@@ -74,7 +80,7 @@ Verified local run command using the bundled Maven download:
 ```text
 cd backend
 set JAVA_HOME=C:\Program Files\Java\jdk-21
-..\tools\apache-maven-3.9.9\bin\mvn.cmd package -DskipTests
+..\tools\apache-maven-3.9.9\bin\mvn.cmd "-Dmaven.repo.local=..\tools\m2-repository" package -DskipTests
 ```
 
 By default, the backend uses a separate development database named:

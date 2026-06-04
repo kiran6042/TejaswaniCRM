@@ -39,6 +39,17 @@ public class CrmDealDetails extends BaseCrmEntity {
     @Column(name = "closing_date")
     private LocalDate closingDate;
 
+    @Column(length = 80)
+    private String type;
+    @Column(name = "next_step", length = 180)
+    private String nextStep;
+    @Column(name = "campaign_source", length = 180)
+    private String campaignSource;
+    @Column(name = "sales_cycle_duration")
+    private Integer salesCycleDuration;
+    @Column(name = "overall_sales_duration")
+    private Integer overallSalesDuration;
+
     @Column(length = 800)
     private String description;
 
@@ -93,8 +104,36 @@ public class CrmDealDetails extends BaseCrmEntity {
         return closingDate;
     }
 
+    public String getType() {
+        return type;
+    }
+
+    public String getNextStep() {
+        return nextStep;
+    }
+
+    public String getCampaignSource() {
+        return campaignSource;
+    }
+
+    public Integer getSalesCycleDuration() {
+        return salesCycleDuration;
+    }
+
+    public Integer getOverallSalesDuration() {
+        return overallSalesDuration;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
     public void setAccount(CrmAccountDetails account) {
         this.account = account;
+    }
+
+    public void setOwner(CrmUserDetails owner) {
+        this.owner = owner;
     }
 
     public void setContact(CrmContactDetails contact) {
@@ -121,6 +160,26 @@ public class CrmDealDetails extends BaseCrmEntity {
 
     public void setClosingDate(LocalDate closingDate) {
         this.closingDate = closingDate;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public void setNextStep(String nextStep) {
+        this.nextStep = nextStep;
+    }
+
+    public void setCampaignSource(String campaignSource) {
+        this.campaignSource = campaignSource;
+    }
+
+    public void setSalesCycleDuration(Integer salesCycleDuration) {
+        this.salesCycleDuration = salesCycleDuration;
+    }
+
+    public void setOverallSalesDuration(Integer overallSalesDuration) {
+        this.overallSalesDuration = overallSalesDuration;
     }
 
     public void setDescription(String description) {

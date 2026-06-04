@@ -82,6 +82,10 @@ public class CrmCallDetails extends BaseCrmEntity {
         this.subject = subject;
     }
 
+    public void setOwner(CrmUserDetails owner) {
+        this.owner = owner;
+    }
+
     public void setCallType(String callType) {
         this.callType = callType;
     }
